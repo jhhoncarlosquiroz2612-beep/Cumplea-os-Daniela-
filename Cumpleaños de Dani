@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Cumpleaños de Daniela</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0533 0%, #3d0f5c 50%, #1a0533 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts */
+  .hearts-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 1.4rem;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2.5rem 2rem;
+    max-width: 360px;
+    width: 90%;
+  }
+
+  .emoji-top {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff9de2, #c77dff, #ff9de2);
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+    margin-bottom: 0.2rem;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% }
+    100% { background-position: 200% }
+  }
+
+  .subtitle {
+    color: #e0aaff;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    opacity: 0.85;
+  }
+
+  /* Countdown boxes */
+  .countdown {
+    display: flex;
+    gap: 0.8rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(199, 125, 255, 0.3);
+    border-radius: 16px;
+    padding: 1rem 0.8rem;
+    min-width: 72px;
+    backdrop-filter: blur(10px);
+  }
+
+  .box-num {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #f8b4ff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .box-label {
+    font-size: 0.65rem;
+    color: #c77dff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 50px;
+    height: 8px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #c77dff, #ff9de2);
+    transition: width 1s ease;
+  }
+
+  /* Message */
+  .message {
+    color: #e0aaff;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  /* Birthday mode */
+  .bday-mode {
+    display: none;
+  }
+
+  .bday-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #ff9de2, #ffdd79, #c77dff, #ff9de2);
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+    margin-bottom: 1rem;
+  }
+
+  .bday-emoji {
+    font-size: 4rem;
+    animation: spin 2s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.3); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsContainer"></div>
+
+<!-- Countdown view -->
+<div class="card" id="countdownView">
+  <div class="emoji-top">🎂</div>
+  <h1>Daniela</h1>
+  <p class="subtitle">Su cumpleaños se acerca 🎉</p>
+
+  <div class="countdown">
+    <div class="box">
+      <div class="box-num" id="days">--</div>
+      <div class="box-label">Días</div>
+    </div>
+    <div class="box">
+      <div class="box-num" id="hours">--</div>
+      <div class="box-label">Horas</div>
+    </div>
+    <div class="box">
+      <div class="box-num" id="mins">--</div>
+      <div class="box-label">Minutos</div>
+    </div>
+    <div class="box">
+      <div class="box-num" id="secs">--</div>
+      <div class="box-label">Segundos</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <p class="message" id="msgText">¡Falta poquito para celebrar a Daniela! 💜</p>
+</div>
+
+<!-- Birthday view -->
+<div class="card bday-mode" id="bdayView">
+  <div class="bday-emoji">🎉</div>
+  <div class="bday-title">¡Feliz Cumpleaños Daniela!</div>
+  <p class="message">Que este día esté lleno de alegría, amor y todo lo que mereces. ✨🎂💜</p>
+</div>
+
+<script>
+  // --- Floating hearts ---
+  const container = document.getElementById('heartsContainer');
+  const emojis = ['💜','🌸','✨','💫','🎀','💖','🌷'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (6 + Math.random() * 10) + 's';
+    h.style.animationDelay = (Math.random() * 10) + 's';
+    h.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+    container.appendChild(h);
+  }
+
+  // --- Countdown logic ---
+  const BIRTHDAY = new Date('2026-07-02T00:00:00');
+  // Reference: start of countdown window (today at load time minus some buffer)
+  const START_REF = new Date('2026-06-26T00:00:00');
+  const totalMs = BIRTHDAY - START_REF;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function tick() {
+    const now = new Date();
+    const diff = BIRTHDAY - now;
+
+    if (diff <= 0) {
+      showBirthday();
+      return;
+    }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    document.getElementById('days').textContent = pad(d);
+    document.getElementById('hours').textContent = pad(h);
+    document.getElementById('mins').textContent = pad(m);
+    document.getElementById('secs').textContent = pad(s);
+
+    // Progress bar (from 6 days before to birthday)
+    const elapsed = totalMs - diff;
+    const pct = Math.min(100, (elapsed / totalMs) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+
+    // Dynamic message
+    const msgEl = document.getElementById('msgText');
+    if (d === 0 && h < 1) {
+      msgEl.textContent = '¡Ya casi es su día! 🎊';
+    } else if (d === 0) {
+      msgEl.textContent = `¡Hoy es el gran día! Solo ${h}h ${m}m restantes 🎉`;
+    } else if (d === 1) {
+      msgEl.textContent = '¡Mañana es su cumpleaños! 🎂';
+    } else {
+      msgEl.textContent = `¡Falta poquito para celebrar a Daniela! 💜`;
+    }
+  }
+
+  function showBirthday() {
+    document.getElementById('countdownView').style.display = 'none';
+    document.getElementById('bdayView').style.display = 'block';
+    launchConfetti();
+  }
+
+  function launchConfetti() {
+    const colors = ['#ff9de2','#c77dff','#ffdd79','#7bf1a8','#74c0fc'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 4) + 's';
+      c.style.animationDelay = (Math.random() * 3) + 's';
+      c.style.width = c.style.height = (6 + Math.random() * 10) + 'px';
+      document.body.appendChild(c);
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
